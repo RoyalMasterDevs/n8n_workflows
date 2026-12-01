@@ -1,0 +1,86 @@
+{
+  "name": "Ejemplo 2 - Calculadora e Impuestos",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "calcular-precio",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "34b60349-624d-4e9a-b3bc-9aed30db10ab",
+      "name": "Webhook Entrante",
+      "webhookId": "d9ddcc4a-0482-42e7-a10d-e2633b0c028e"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extraer datos entrantes del body\nconst item = $input.item.json.body;\n\nconst price = Number(item.price) || 0;\nconst vatRate = 0.16;\nconst vatAmount = price * vatRate;\nconst total = price + vatAmount;\n\nreturn {\n  json: {\n    status: \"success\",\n    product: item.product || \"Producto Desconocido\",\n    base_price: price,\n    vat_amount: vatAmount,\n    total_price: total,\n    processed_at: new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c574db1e-d454-44f5-bb9d-0c95b6ddc435",
+      "name": "Calcular IVA y Total"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "0a91ab12-9d50-424a-8c17-304698a7b852",
+      "name": "Responder HTTP 200"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Entrante": {
+      "main": [
+        [
+          {
+            "node": "Calcular IVA y Total",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular IVA y Total": {
+      "main": [
+        [
+          {
+            "node": "Responder HTTP 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "addea8c5-cf7a-4cb5-8018-ed7dbbb09088",
+  "meta": {
+    "instanceId": "83042e95d3833e40a12a551286a56e6ab26f76e6a9e89226078a5a95cc0476b8"
+  },
+  "id": "xKwE0S5s9HCkVCNc",
+  "tags": []
+}
